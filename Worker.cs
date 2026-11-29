@@ -16,15 +16,17 @@ public class Worker(ILogger<Worker> logger, IOptions<WatchOptions> options) : Ba
        watcher.Created += OnCreated;
        watcher.Filter = "*.txt";
        watcher.EnableRaisingEvents = true;
-
-
     }
 
     private void OnCreated(object sender, FileSystemEventArgs e)
     {
         FileInfo file = new FileInfo(e.FullPath);
-        CsvValidator validator = new CsvValidator(file);
         Console.WriteLine($"- {file.Name} criado em {options.Value.FolderWatched}");
-        validator.validate();
+
+        CsvValidator validator = new CsvValidator(file);
+        bool isFileValid = validator.validate();
+
+        MoveFile mover = new MoveFile(file, isFileValid);
+        mover.move();
    }
 }
