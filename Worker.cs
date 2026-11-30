@@ -14,7 +14,7 @@ public class Worker(ILogger<Worker> logger, IOptions<WatchOptions> options) : Ba
           | NotifyFilters.FileName;
 
        watcher.Created += OnCreated;
-       watcher.Filter = "*.txt";
+       watcher.Filter = "*.csv";
        watcher.EnableRaisingEvents = true;
     }
 
@@ -24,9 +24,9 @@ public class Worker(ILogger<Worker> logger, IOptions<WatchOptions> options) : Ba
         Console.WriteLine($"- {file.Name} criado em {options.Value.FolderWatched}");
 
         CsvValidator validator = new CsvValidator(file);
-        bool isFileValid = validator.validate();
+        bool isFileValid = validator.Validate();
 
         MoveFile mover = new MoveFile(file, isFileValid);
-        mover.move();
+        mover.Move();
    }
 }
