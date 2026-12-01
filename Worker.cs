@@ -16,6 +16,10 @@ public class Worker(ILogger<Worker> logger, IOptions<WatchOptions> options) : Ba
        watcher.Created += OnCreated;
        watcher.Filter = "*.csv";
        watcher.EnableRaisingEvents = true;
+
+       await Task.Delay(
+           Timeout.Infinite,
+            stoppingToken);
     }
 
     private void OnCreated(object sender, FileSystemEventArgs e)
