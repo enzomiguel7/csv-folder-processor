@@ -2,16 +2,14 @@ using System.IO;
 
 class CsvValidator(FileInfo file)
 {
-    public bool isValid{get; private set;}
     public bool Validate()
     {
-        if (file.Length > 100)
+        //Checks if the file is not empty
+        if (file.Length <= 0)
         {
-           return isValid = false;
+            return false;
         }
-        else
-        {
-            return isValid = true;
-        }
+
+        return true;
     }
 }
