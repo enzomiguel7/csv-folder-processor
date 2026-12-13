@@ -30,7 +30,7 @@ public class Worker(ILogger<Worker> logger, IOptions<WatchOptions> options) : Ba
         CsvValidator validator = new CsvValidator(file);
         bool isFileValid = validator.Validate();
 
-        MoveFile mover = new MoveFile(file, isFileValid);
+        MoveFile mover = new MoveFile(file, isFileValid, options);
         mover.Move();
    }
 }

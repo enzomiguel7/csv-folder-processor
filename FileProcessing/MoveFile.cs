@@ -1,18 +1,18 @@
-class MoveFile(FileInfo file, bool isValid)
+using Microsoft.Extensions.Options;
+using System.IO;
+class MoveFile(FileInfo file, bool isValid, IOptions<WatchOptions> options)
 {
     public void Move()
     {
         Console.WriteLine("=========================================================");
-        Console.WriteLine($"File is {file.Name} and the size is: {file.Length}");
 
         if (isValid)
         {
-           Console.WriteLine("File is ok");
-           
+           Console.WriteLine($"{file.Name} size is: {file.Length}");
         }
         else
         {
-            Console.WriteLine("File is too big");
+            Console.WriteLine($"{file.Name} is empty");
         }
 
         Console.WriteLine("=========================================================");

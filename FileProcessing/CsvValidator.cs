@@ -4,12 +4,11 @@ class CsvValidator(FileInfo file)
 {
     public bool Validate()
     {
-        //Checks if the file is not empty
-        if (file.Length <= 0)
-        {
+       if (!file.Exists || file.Length == 0)
             return false;
-        }
+        
+        var lines = File.ReadLines(file.FullName);
 
-        return true;
+        return lines.Skip(1).Any(line => !string.IsNullOrWhiteSpace(line));
     }
 }
