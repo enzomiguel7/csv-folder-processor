@@ -13,6 +13,11 @@ class CsvValidator(FileInfo file)
 
     private bool IsFileEmpty()
     {
+        if (!file.Exists || file.Length <= 0)
+        {
+           return false;
+        }
+
         return lines.Skip(1).Any(line => !string.IsNullOrWhiteSpace(line));
     }
 }
