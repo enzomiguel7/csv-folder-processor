@@ -2,13 +2,17 @@ using System.IO;
 
 class CsvValidator(FileInfo file)
 {
+    private IEnumerable<string> lines = File.ReadLines(file.FullName);
     public bool Validate()
     {
-       if (!file.Exists || file.Length == 0)
+        if (!IsFileEmpty())
             return false;
-        
-        var lines = File.ReadLines(file.FullName);
 
+       return true;
+    }
+
+    private bool IsFileEmpty()
+    {
         return lines.Skip(1).Any(line => !string.IsNullOrWhiteSpace(line));
     }
 }

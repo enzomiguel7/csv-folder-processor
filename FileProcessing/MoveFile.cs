@@ -17,6 +17,7 @@ class MoveFile(FileInfo file, bool isValid, IOptions<WatchOptions> options)
         else
         {
             Console.WriteLine($"{file.Name} is empty");
+            File.Move(file.FullName, InvalidFolder);
         }
 
         Console.WriteLine("=========================================================");
