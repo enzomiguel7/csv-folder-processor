@@ -5,6 +5,7 @@ class CsvValidator(FileInfo file)
     private IEnumerable<string> lines = File.ReadLines(file.FullName);
     private readonly List<string> errors = new();
     public IReadOnlyList<string>  Errors => errors.AsReadOnly();
+    
     public bool Validate()
     {
         CheckForErrors();
