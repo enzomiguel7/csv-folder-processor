@@ -1,6 +1,7 @@
 using System.IO;
 using Microsoft.VisualBasic.FileIO;
 using System.Linq;
+using System.Globalization;
 
 class CsvValidator(FileInfo file)
 {
@@ -20,11 +21,11 @@ class CsvValidator(FileInfo file)
        if (!HasDataRows())
             errors.Add("File is empty");
 
-       if (!AreValuesValid())
-            errors.Add("Invalid values: Quantity must be a whole number and Price must be a positive decimal"); 
-       
        if(!IsHeaderValid())
             errors.Add("Invalid Header: Contains missing, unexpected, or incorrectly named columns.");
+
+       if (!IsQuantityValid())
+            errors.Add("Invalid Quantity: Quantity must be greater than 0");
        
        if(!AreIdsUnique())
            errors.Add("Duplicate IDs: Every row must contain a unique id");
@@ -40,9 +41,25 @@ class CsvValidator(FileInfo file)
         return lines.Skip(1).Any(line => !string.IsNullOrWhiteSpace(line));
     }
 
-    private bool AreValuesValid()
+    private bool IsQuantityValid()
     {
-        return true;
+        using(TextFieldParser parser = new TextFieldParser(file.FullName))
+        {
+            parser.TextFieldType = FieldType.Delimited;
+            parser.SetDelimiters(",");
+            parser.ReadFields();
+
+            while (!parser.EndOfData)
+            {
+                string[] fields = parser.ReadFields();
+                if (fields.Length < 3 || !decimal.TryParse(fields[2], NumberStyles.Number, CultureInfo.InvariantCulture,
+                out decimal valor) || valor <= 0)
+                {
+                    return false;
+                }
+            }
+            return true;
+        }
     }
 
     private bool IsHeaderValid()
@@ -55,7 +72,7 @@ class CsvValidator(FileInfo file)
             string[] expectedHeader = {"Id", "Name", "Quantity", "Price"};
             string[] fileHeader = parser.ReadFields();
 
-            return fileHeader.SequenceEqual(
+            return fileHeader is not null && fileHeader.SequenceEqual(
                 expectedHeader,
                 StringComparer.OrdinalIgnoreCase
             );
