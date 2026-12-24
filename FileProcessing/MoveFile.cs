@@ -1,6 +1,6 @@
 using Microsoft.Extensions.Options;
 using System.IO;
-class MoveFile(FileInfo file, bool isValid, IOptions<WatchOptions> options)
+class MoveFile(FileInfo file, bool isValid, IOptions<WatchOptions> options, IReadOnlyList<string> errors)
 {
     public void Move()
     {
@@ -16,7 +16,11 @@ class MoveFile(FileInfo file, bool isValid, IOptions<WatchOptions> options)
         }
         else
         {
-            Console.WriteLine($"{file.Name} is empty");
+            Console.WriteLine($"{file.Name} is invalid:");
+            foreach(var error in errors)
+            {
+               Console.WriteLine($"{error}") ;
+            }
             File.Move(file.FullName, InvalidFolder);
         }
 

@@ -1,36 +1,36 @@
-using Microsoft.Extensions.Options;
-using System.IO;
+   using Microsoft.Extensions.Options;
+   using System.IO;
 
-namespace CsvFolderProcessor;
+   namespace CsvFolderProcessor;
 
-public class Worker(ILogger<Worker> logger, IOptions<WatchOptions> options) : BackgroundService
-{
-    protected override async Task ExecuteAsync(CancellationToken stoppingToken)
-    {
-       Console.WriteLine($"Watching folder: {options.Value.FolderWatched}");
-       FileSystemWatcher watcher = new FileSystemWatcher(options.Value.FolderWatched);
-       
-       watcher.NotifyFilter = NotifyFilters.LastAccess | NotifyFilters.LastWrite 
-          | NotifyFilters.FileName;
+   public class Worker(ILogger<Worker> logger, IOptions<WatchOptions> options) : BackgroundService
+   {
+      protected override async Task ExecuteAsync(CancellationToken stoppingToken)
+      {
+         Console.WriteLine($"Watching folder: {options.Value.FolderWatched}");
+         FileSystemWatcher watcher = new FileSystemWatcher(options.Value.FolderWatched);
+         
+         watcher.NotifyFilter = NotifyFilters.LastAccess | NotifyFilters.LastWrite 
+            | NotifyFilters.FileName;
 
-       watcher.Created += OnCreated;
-       watcher.Filter = "*.csv";
-       watcher.EnableRaisingEvents = true;
+         watcher.Created += OnCreated;
+         watcher.Filter = "*.csv";
+         watcher.EnableRaisingEvents = true;
 
-       await Task.Delay(
-           Timeout.Infinite,
-            stoppingToken);
-    }
+         await Task.Delay(
+            Timeout.Infinite,
+               stoppingToken);
+      }
 
-    private void OnCreated(object sender, FileSystemEventArgs e)
-    {
-        FileInfo file = new FileInfo(e.FullPath);
-        Console.WriteLine($"- {file.Name} criado em {options.Value.FolderWatched}");
+      private void OnCreated(object sender, FileSystemEventArgs e)
+      {
+         FileInfo file = new FileInfo(e.FullPath);
+         Console.WriteLine($"- {file.Name} criado em {options.Value.FolderWatched}");
 
-        CsvValidator validator = new CsvValidator(file);
-        bool isFileValid = validator.Validate();
+         CsvValidator validator = new CsvValidator(file);
+         bool isFileValid = validator.Validate();
 
-        MoveFile mover = new MoveFile(file, isFileValid, options);
-        mover.Move();
+         MoveFile mover = new MoveFile(file, isFileValid, options, validator.Errors);
+         mover.Move();
+      }
    }
-}
