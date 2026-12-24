@@ -1,4 +1,6 @@
 using System.IO;
+using Microsoft.VisualBasic.FileIO;
+using System.Linq;
 
 class CsvValidator(FileInfo file)
 {
@@ -40,19 +42,28 @@ class CsvValidator(FileInfo file)
 
     private bool AreValuesValid()
     {
-        bool result = Random.Shared.Next(2) == 0;
-        return result;
+        return true;
     }
 
     private bool IsHeaderValid()
     {
-        bool result = Random.Shared.Next(2) == 0;
-        return result;
+        using(TextFieldParser parser = new TextFieldParser(file.FullName))
+        {
+            parser.TextFieldType = FieldType.Delimited;
+            parser.SetDelimiters(",");
+
+            string[] expectedHeader = {"Id", "Name", "Quantity", "Price"};
+            string[] fileHeader = parser.ReadFields();
+
+            return fileHeader.SequenceEqual(
+                expectedHeader,
+                StringComparer.OrdinalIgnoreCase
+            );
+        }
     }
 
     private bool AreIdsUnique()
     {
-        bool result = Random.Shared.Next(2) == 0;
-        return result;
+        return true;
     }
 }
