@@ -27,6 +27,7 @@ class CsvValidator(FileInfo file)
        if(!AreIdsUnique())
            errors.Add("Duplicate IDs: Every row must contain a unique id");
     }
+
     private bool HasDataRows()
     {
         if (!file.Exists || file.Length <= 0)
@@ -36,6 +37,7 @@ class CsvValidator(FileInfo file)
 
         return lines.Skip(1).Any(line => !string.IsNullOrWhiteSpace(line));
     }
+
     private bool AreValuesValid()
     {
         bool result = Random.Shared.Next(2) == 0;
