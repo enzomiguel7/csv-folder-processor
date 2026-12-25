@@ -11,33 +11,25 @@ class CsvValidator(FileInfo file)
     
     public bool Validate()
     {
-        CheckForErrors();
+        HasDataRows();
+        IsQuantityValid();
+        IsHeaderValid();
+        AreIdsUnique();
 
         return errors.Count == 0;
     }
 
-    private void CheckForErrors()
-    {
-       if (!HasDataRows())
-            errors.Add("File is empty");
-
-        IsQuantityValid();
-
-       if(!IsHeaderValid())
-            errors.Add("Invalid Header: Contains missing, unexpected, or incorrectly named columns.");
-
-       if(!AreIdsUnique())
-           errors.Add("Duplicate IDs: Every row must contain a unique id");
-    }
-
     private bool HasDataRows()
     {
-        if (!file.Exists || file.Length <= 0)
-        {
-           return false;
-        }
+        bool hasRows = file.Exists && file.Length > 0 &&
+            File.ReadLines(file.FullName)
+                .Skip(1)
+                .Any(line => !string.IsNullOrWhiteSpace(line));
 
-        return lines.Skip(1).Any(line => !string.IsNullOrWhiteSpace(line));
+        if (!hasRows)
+            errors.Add("File is empty");
+
+        return hasRows;
     }
 
     private void IsQuantityValid()
@@ -72,10 +64,15 @@ class CsvValidator(FileInfo file)
             string[] expectedHeader = {"Id", "Name", "Quantity", "Price"};
             string[] fileHeader = parser.ReadFields();
 
-            return fileHeader is not null && fileHeader.SequenceEqual(
+            bool isValid = fileHeader is not null && fileHeader.SequenceEqual(
                 expectedHeader,
                 StringComparer.OrdinalIgnoreCase
             );
+
+            if (!isValid)
+                errors.Add("Invalid Header: Contains missing, unexpected, or incorrectly named columns.");
+
+            return isValid;
         }
     }
 
