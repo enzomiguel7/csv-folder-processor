@@ -4,6 +4,9 @@ class MoveFile(FileInfo file, bool isValid, IOptions<WatchOptions> options, IRea
 {
     public void Move()
     {
+        ArgumentNullException.ThrowIfNullOrWhiteSpace(options.Value.InvalidFolder);
+        ArgumentNullException.ThrowIfNullOrWhiteSpace(options.Value.ValidFolder);
+
         string ValidFolder = Path.Combine(options.Value.ValidFolder, file.Name);
         string InvalidFolder = Path.Combine(options.Value.InvalidFolder, file.Name);
 

@@ -43,8 +43,8 @@ class CsvValidator(FileInfo file)
             while (!parser.EndOfData)
             {
                 long lineNumber = parser.LineNumber;
-                string[] fields = parser.ReadFields();
-                if (fields.Length < 3 || !decimal.TryParse(fields[2], NumberStyles.Number, CultureInfo.InvariantCulture,
+                string[]? fields = parser.ReadFields();
+                if (fields is null || fields.Length < 3 || !decimal.TryParse(fields[2], NumberStyles.Number, CultureInfo.InvariantCulture,
                 out decimal valor) || valor <= 0)
                 {
                     errors.Add($"Invalid Quantity at line {lineNumber}: quantity must be a whole number greater than 0");
@@ -61,7 +61,7 @@ class CsvValidator(FileInfo file)
             parser.SetDelimiters(",");
 
             string[] expectedHeader = {"Id", "Name", "Quantity", "Price"};
-            string[] fileHeader = parser.ReadFields();
+            string[]? fileHeader = parser.ReadFields();
 
             bool isValid = fileHeader is not null && fileHeader.SequenceEqual(
                 expectedHeader,

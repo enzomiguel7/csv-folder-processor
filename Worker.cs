@@ -7,7 +7,10 @@ public class Worker(ILogger<Worker> logger, IOptions<WatchOptions> options) : Ba
 {
    protected override async Task ExecuteAsync(CancellationToken stoppingToken)
    {
-      logger.LogInformation($"Watching folder: {options.Value.FolderWatched} 👀");
+      var FolderWatched = options.Value.FolderWatched;
+      ArgumentNullException.ThrowIfNullOrWhiteSpace(options.Value.FolderWatched);
+
+      logger.LogInformation($"Watching folder: {FolderWatched} 👀");
 
       FileSystemWatcher watcher = new FileSystemWatcher(options.Value.FolderWatched);
 
