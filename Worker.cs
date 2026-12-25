@@ -7,7 +7,7 @@
    {
       protected override async Task ExecuteAsync(CancellationToken stoppingToken)
       {
-         Console.WriteLine($"Watching folder: {options.Value.FolderWatched}");
+         Console.WriteLine($"Watching folder: {options.Value.FolderWatched} 👀");
          FileSystemWatcher watcher = new FileSystemWatcher(options.Value.FolderWatched);
          
          watcher.NotifyFilter = NotifyFilters.LastAccess | NotifyFilters.LastWrite 
@@ -25,6 +25,11 @@
       private void OnCreated(object sender, FileSystemEventArgs e)
       {
          FileInfo file = new FileInfo(e.FullPath);
+         if (!file.Exists)
+         {
+            Console.WriteLine("File not found");
+            return;
+         }
 
          CsvValidator validator = new CsvValidator(file);
          bool isFileValid = validator.Validate();

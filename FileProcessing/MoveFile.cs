@@ -9,12 +9,13 @@ class MoveFile(FileInfo file, bool isValid, IOptions<WatchOptions> options, IRea
 
         if (isValid)
         {
-           Console.WriteLine($"{file.Name} size is: {file.Length}");
-           File.Move(file.FullName, ValidFolder); 
+           Console.WriteLine($"{file.Name} is valid ✅");
+           Console.WriteLine($"Moved to {ValidFolder}");
+           File.Move(file.FullName, ValidFolder);
         }
         else
         {
-            Console.WriteLine($"{file.Name} is invalid:");
+            Console.WriteLine($"{file.Name} is invalid ❌");
             foreach(var error in errors)
             {
                Console.WriteLine($"{error}") ;

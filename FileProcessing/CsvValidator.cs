@@ -5,7 +5,6 @@ using System.Globalization;
 
 class CsvValidator(FileInfo file)
 {
-    private IEnumerable<string> lines = File.ReadLines(file.FullName);
     private readonly List<string> errors = new();
     public IReadOnlyList<string>  Errors => errors.AsReadOnly();
     
@@ -76,6 +75,7 @@ class CsvValidator(FileInfo file)
         }
     }
 
+    //TODO
     private bool AreIdsUnique()
     {
         return true;
