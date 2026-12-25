@@ -23,6 +23,7 @@ class MoveFile(FileInfo file, bool isValid, IOptions<WatchOptions> options, IRea
             {
                Console.WriteLine($"{error}") ;
             }
+            Console.WriteLine($"Moved to {InvalidFolder}");
             File.Move(file.FullName, InvalidFolder);
         }
 

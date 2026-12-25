@@ -21,12 +21,14 @@ class CsvValidator(FileInfo file)
             return false;
         }
 
-        AreIdsUnique();
+        AreIdsValid();
+        AreThereEnoughColumns();
         IsQuantityValid();
         IsPriceValid();
 
         return errors.Count == 0;
     }
+
 
     private bool HasDataRows()
     {
@@ -64,9 +66,41 @@ class CsvValidator(FileInfo file)
     }
 
     //TODO
-    private bool AreIdsUnique()
+    private bool AreIdsValid()
     {
         using (TextFieldParser parser = new TextFieldParser(file.FullName))
+        {
+            parser.TextFieldType = FieldType.Delimited;
+            parser.SetDelimiters(",");
+
+            parser.ReadFields(); // skips header
+            HashSet<string> uniqueIds = new HashSet<string>();
+
+            while (!parser.EndOfData)
+            {
+                long lineNumber = parser.LineNumber;
+                string[]? fields = parser.ReadFields();
+                
+                if (fields is null || fields.Length == 0 || string.IsNullOrWhiteSpace(fields[0]))
+                {
+                    errors.Add($"Empty ID at line {lineNumber}: ID cannot be empty");
+                    return false;
+                }
+
+                string id = fields[0].Trim();
+
+                if (!uniqueIds.Add(id))
+                {
+                    errors.Add($"Duplicate ID at line {lineNumber}: ID {id} already exists");
+                    return false;
+                }
+            }
+            return true;
+        }
+    }
+    private void AreThereEnoughColumns()
+    {
+        using(TextFieldParser parser = new TextFieldParser(file.FullName))
         {
             parser.TextFieldType = FieldType.Delimited;
             parser.SetDelimiters(",");
@@ -75,9 +109,14 @@ class CsvValidator(FileInfo file)
 
             while (!parser.EndOfData)
             {
+                long lineNumber = parser.LineNumber;
+                string[]? fields = parser.ReadFields();
 
+                if (fields is null || fields.Length != 4)
+                {
+                    errors.Add($"Invalid columns at line {lineNumber}: expected 4 columns");
+                }
             }
-
         }
     }
 
@@ -95,9 +134,9 @@ class CsvValidator(FileInfo file)
                 long lineNumber = parser.LineNumber;
                 string[]? fields = parser.ReadFields();
                 if (fields is null || fields.Length < 3 || !decimal.TryParse(fields[2], NumberStyles.Number, CultureInfo.InvariantCulture,
-                out decimal valor) || valor <= 0)
+                out decimal quantity) || quantity <= 0)
                 {
-                    errors.Add($"Invalid Quantity at line {lineNumber}: quantity must be a whole number greater than 0");
+                    errors.Add($"Invalid Quantity at line {lineNumber}: quantity must be a number greater than 0");
                 }
             }
         }
@@ -105,6 +144,24 @@ class CsvValidator(FileInfo file)
 
     private void IsPriceValid()
     {
-        throw new NotImplementedException();
+        using (TextFieldParser parser = new TextFieldParser(file.FullName))
+        {
+            parser.TextFieldType = FieldType.Delimited;
+            parser.SetDelimiters(",");
+
+            parser.ReadFields(); // skips header
+
+            while (!parser.EndOfData)
+            {
+                long lineNumber = parser.LineNumber;
+                string[]? fields = parser.ReadFields();
+
+                if (fields is null || !decimal.TryParse(fields[3], NumberStyles.Number, CultureInfo.InvariantCulture,
+                    out decimal price) || price <= 0)
+                {
+                    errors.Add($"Invalid price at line {lineNumber}: price must be a number greater than 0");
+                }
+            }
+        }
     }
 }
