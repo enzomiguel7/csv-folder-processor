@@ -1,33 +1,37 @@
-   using Microsoft.Extensions.Options;
-   using System.IO;
+using Microsoft.Extensions.Options;
+using System.IO;
 
-   namespace CsvFolderProcessor;
+namespace CsvFolderProcessor;
 
-   public class Worker(ILogger<Worker> logger, IOptions<WatchOptions> options) : BackgroundService
+public class Worker(ILogger<Worker> logger, IOptions<WatchOptions> options) : BackgroundService
+{
+   protected override async Task ExecuteAsync(CancellationToken stoppingToken)
    {
-      protected override async Task ExecuteAsync(CancellationToken stoppingToken)
-      {
-         Console.WriteLine($"Watching folder: {options.Value.FolderWatched} 👀");
-         FileSystemWatcher watcher = new FileSystemWatcher(options.Value.FolderWatched);
-         
-         watcher.NotifyFilter = NotifyFilters.LastAccess | NotifyFilters.LastWrite 
-            | NotifyFilters.FileName;
+      logger.LogInformation($"Watching folder: {options.Value.FolderWatched} 👀");
 
-         watcher.Created += OnCreated;
-         watcher.Filter = "*.csv";
-         watcher.EnableRaisingEvents = true;
+      FileSystemWatcher watcher = new FileSystemWatcher(options.Value.FolderWatched);
 
-         await Task.Delay(
-            Timeout.Infinite,
-               stoppingToken);
-      }
+      watcher.NotifyFilter = NotifyFilters.LastAccess | NotifyFilters.LastWrite
+          | NotifyFilters.FileName;
 
-      private void OnCreated(object sender, FileSystemEventArgs e)
+      watcher.Created += OnCreated;
+      watcher.Filter = "*.csv";
+      watcher.EnableRaisingEvents = true;
+
+      await Task.Delay(
+          Timeout.Infinite,
+          stoppingToken);
+   }
+
+   private void OnCreated(object sender, FileSystemEventArgs e)
+   {
+      try
       {
          FileInfo file = new FileInfo(e.FullPath);
+
          if (!file.Exists)
          {
-            Console.WriteLine("File not found");
+            logger.LogInformation("File not found");
             return;
          }
 
@@ -37,4 +41,9 @@
          MoveFile mover = new MoveFile(file, isFileValid, options, validator.Errors);
          mover.Move();
       }
-   }
+      catch(Exception ex)
+      {
+         logger.LogError(ex, "Failed to process {Path}", e.FullPath);
+      }
+    }
+}
