@@ -25,7 +25,6 @@
       private void OnCreated(object sender, FileSystemEventArgs e)
       {
          FileInfo file = new FileInfo(e.FullPath);
-         Console.WriteLine($"- {file.Name} criado em {options.Value.FolderWatched}");
 
          CsvValidator validator = new CsvValidator(file);
          bool isFileValid = validator.Validate();

@@ -21,12 +21,11 @@ class CsvValidator(FileInfo file)
        if (!HasDataRows())
             errors.Add("File is empty");
 
+        IsQuantityValid();
+
        if(!IsHeaderValid())
             errors.Add("Invalid Header: Contains missing, unexpected, or incorrectly named columns.");
 
-       if (!IsQuantityValid())
-            errors.Add("Invalid Quantity: Quantity must be greater than 0");
-       
        if(!AreIdsUnique())
            errors.Add("Duplicate IDs: Every row must contain a unique id");
     }
@@ -41,24 +40,25 @@ class CsvValidator(FileInfo file)
         return lines.Skip(1).Any(line => !string.IsNullOrWhiteSpace(line));
     }
 
-    private bool IsQuantityValid()
+    private void IsQuantityValid()
     {
         using(TextFieldParser parser = new TextFieldParser(file.FullName))
         {
             parser.TextFieldType = FieldType.Delimited;
             parser.SetDelimiters(",");
+            
             parser.ReadFields();
 
             while (!parser.EndOfData)
             {
+                long lineNumber = parser.LineNumber;
                 string[] fields = parser.ReadFields();
                 if (fields.Length < 3 || !decimal.TryParse(fields[2], NumberStyles.Number, CultureInfo.InvariantCulture,
                 out decimal valor) || valor <= 0)
                 {
-                    return false;
+                    errors.Add($"Invalid Quantity at line {lineNumber}: quantity must be a whole number greater than 0");
                 }
             }
-            return true;
         }
     }
 

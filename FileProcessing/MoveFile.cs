@@ -7,8 +7,6 @@ class MoveFile(FileInfo file, bool isValid, IOptions<WatchOptions> options, IRea
         string ValidFolder = Path.Combine(options.Value.ValidFolder, file.Name);
         string InvalidFolder = Path.Combine(options.Value.InvalidFolder, file.Name);
 
-        Console.WriteLine("=========================================================");
-
         if (isValid)
         {
            Console.WriteLine($"{file.Name} size is: {file.Length}");
@@ -24,6 +22,6 @@ class MoveFile(FileInfo file, bool isValid, IOptions<WatchOptions> options, IRea
             File.Move(file.FullName, InvalidFolder);
         }
 
-        Console.WriteLine("=========================================================");
+        Console.WriteLine("==============================================================================");
     }
 }
